@@ -1,5 +1,7 @@
 # Kick Chat Filter — 0.3.0 preview
 
+**English** | [Türkçe](README.tr.md)
+
 A small Manifest V3 extension that hides Kick chat rows when their **message bodies** contain a blocked word or phrase. Runs locally, with an English-default popup and a saved Turkish option and no runtime dependencies, accounts, telemetry or network requests. A small background worker manages optional dark-mode sites.
 
 **Release status:** live DOM selectors and basic installed Chrome filtering have been verified on 2026-10-27. This is a preview, not a completed v1 acceptance release. Exact live `Is John streaming today?`, browser-restart persistence, extended scroll/traffic/layout coverage and Firefox still need verification. See [validation](docs/VALIDATION.md) and [selector evidence](docs/PHASE_A.md).
@@ -72,4 +74,4 @@ A service worker registers bundled theme scripts only for enabled sites with gra
 
 Manifest `optional_host_permissions` declares HTTP/HTTPS as eligible origins; this is **not** blanket access. New origins are requested individually on Add or enabling a row. No host permission is required at install time. The new `scripting` permission supports packaged theme registration/application. No broad `tabs`, `activeTab`, cookie, credential, network or remote-code permissions are added.
 
-Validation: `npm test` passed 28 tests, with 0 failures/skips, including origin validation, permission denial, toggles/removal, theme restoration, duplicate injection prevention, initialization races and permitted-site-only background registration. `npm run check` passed. This update's Chrome permission-dialog flow and generic rendering across arbitrary live websites have not been manually verified; earlier live Kick validation remains documented separately.
+Validation: `npm test` passed 29 tests, with 0 failures/skips, including origin validation, permission denial, toggles/removal, theme restoration, duplicate injection prevention, initialization races and permitted-site-only background registration. `npm run check` passed. This update's Chrome permission-dialog flow and generic rendering across arbitrary live websites have not been manually verified; earlier live Kick validation remains documented separately.
