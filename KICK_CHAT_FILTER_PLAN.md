@@ -11,7 +11,7 @@ Language of UI: Turkish by default; strings centralized for future English suppo
 
 Develop a small, privacy-first browser extension that hides messages in Kick live chats when the message body includes any user-defined blocked keyword or phrase. The filtering is client-side only, visible only to the person running the extension. The extension must never moderate, delete or report a message on Kick’s servers.
 
-Example: If the user blocks ahmet, the text Ahmet bugün yayında mı? should not remain visible in the live chat. The message Merhaba arkadaşlar should remain visible. Case differences should be ignored.
+Example: If the user blocks john, the text Is John streaming today? should not remain visible in the live chat. The message Hello everyone should remain visible. Case differences should be ignored.
 
 Critical product rule: The default setting must be substring matching (the keyword anywhere within the message), not whole-word-only matching. Provide optional whole-word matching for people who prefer it.
 
@@ -136,7 +136,7 @@ Choose and document an exact policy rather than relying on naive .toLowerCase() 
 
 • Unicode normalization: NFC on user terms and extracted chat text.
 • Case-insensitive comparison must support Turkish dotted/dotless I correctly as far as a consistently documented locale policy allows.
-• Test Ahmet vs ahmet, İzmir vs izmir, Işık vs ışık, combining marks and emoji-containing messages.
+• Test John vs john, İris vs iris, KICK vs kıck, combining marks and emoji-containing messages.
 • Consider toLocaleLowerCase('tr') for Turkish, with explicit tests for English/non-Turkish chat terms. If locale-specific edge cases conflict, choose a documented predictable policy rather than ad hoc character replacements.
 • Whole-word mode needs a Unicode-aware boundary strategy. ASCII \b is not sufficient for Turkish characters. Prefer Intl.Segmenter if supported and appropriate, or a tested Unicode property approach with well-defined behavior for punctuation and emoji.
 
@@ -144,13 +144,13 @@ Matching acceptance examples
 
 |Blocked |Message body            |Default substring          |Optional whole-word                              |
 |--------|------------------------|---------------------------|-------------------------------------------------|
-|ahmet   |`Ahmet burada`          |Hide                       |Hide                                             |
-|ahmet   |`mehmet ve ahmet`       |Hide                       |Hide                                             |
-|ahmet   |`ahmetler`              |Hide                       |Show                                             |
-|ahmet   |`merhaba`               |Show                       |Show                                             |
-|izmir   |`İzmir güzel`           |Hide                       |Hide under TR locale policy                      |
-|ışık    |`IŞIK`                  |Hide under TR locale policy|Hide under TR locale policy                      |
-|kötü söz|`Bu kötü söz kullanıldı`|Hide                       |Hide when phrase boundaries meet documented rules|
+|john   |`John is here`          |Hide                       |Hide                                             |
+|john   |`mike and john`       |Hide                       |Hide                                             |
+|john   |`johnson`              |Hide                       |Show                                             |
+|john   |`hello`               |Show                       |Show                                             |
+|iris    |`İris blooms`           |Hide                       |Hide under TR locale policy                      |
+|kıck    |`KICK`                  |Hide under TR locale policy|Hide under TR locale policy                      |
+|bad word|`That bad word was used`|Hide                       |Hide when phrase boundaries meet documented rules|
 
 7. Stage 2 — DOM filtering mechanics
 
@@ -289,7 +289,7 @@ Phase D — harden
 
 All of the following must be true before claiming v1 is complete:
 
-1. Adding ahmet hides a real Kick chat message Ahmet bugün yayında mı? on the user’s screen in a verified live browser test.
+1. Adding john hides a real Kick chat message Is John streaming today? on the user’s screen in a verified live browser test.
 2. An unrelated chat message remains visible, and a matching username alone does not trigger filtering if its message body is clean.
 3. Adding/removing rules and enable/disable affects existing and incoming chat messages without reload.
 4. Settings persist after a browser restart; applicable tabs react to settings changes.

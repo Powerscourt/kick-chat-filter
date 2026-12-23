@@ -5,6 +5,11 @@
   let feedbackKey = '';
   const api = globalThis.browser || globalThis.chrome;
   const store = ns.createSettingsStore(api);
+  const darkStore = ns.createDarkStore(api);
+  let sites = [];
+  let siteSaving = false;
+  let sitesLoaded = false;
+  let siteRevision = 0;
   const $ = id => document.getElementById(id);
   let settings;
   let saving = false;
@@ -18,6 +23,7 @@
     $('language').setAttribute('aria-label', `${t.language}: Türkçe`);
     $('language').title = `${t.language}: English / Türkçe`;
     feedback(feedbackKey);
+    renderSites();
   }
   function feedback(key) { feedbackKey = key; $('feedback').textContent = t[key] || ''; }
   localize();
@@ -41,7 +47,8 @@
       });
       li.append(span, button); $('terms').append(li);
     }
-    document.querySelectorAll('input, button, select').forEach(el => { el.disabled = saving; });
+    document.querySelectorAll('input, button, select').forEach(el => { el.disabled = saving || siteSaving; });
+    renderSites();
     void refreshStatus();
   }
   async function save(change, message = 'saved') {
@@ -67,6 +74,64 @@
     if (await save(current => ({ ...current, terms: [...current.terms, term] }), 'added')) $('term').value = '';
     $('term').focus();
   });
+  function renderSites() {
+    $('sites').replaceChildren();
+    $('sites-empty').hidden = sites.length > 0;
+    $('site').disabled = !sitesLoaded || siteSaving || saving;
+    $('site-form').querySelector('button').disabled = !sitesLoaded || siteSaving || saving;
+    for (const site of sites) {
+      const row = document.createElement('li');
+      const label = document.createElement('span'); label.textContent = site.origin;
+      const toggle = document.createElement('input'); toggle.type = 'checkbox'; toggle.checked = site.enabled;
+      toggle.setAttribute('aria-label', `${t.siteEnabled}: ${site.origin}`);
+      toggle.disabled = siteSaving || saving;
+      toggle.addEventListener('change', () => { void changeSite(site.origin, toggle.checked, false); });
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = t.remove;
+      remove.disabled = siteSaving || saving;
+      remove.setAttribute('aria-label', `${t.remove}: ${site.origin}`);
+      remove.addEventListener('click', () => { void changeSite(site.origin, false, true); });
+      row.append(label, toggle, remove); $('sites').append(row);
+    }
+  }
+  async function persistSites(change) {
+    await darkStore.save(change(await darkStore.load()));
+    const result = await api.runtime.sendMessage({ type: 'kcf:dark-sync' });
+    if (!result?.ok) throw Error('themeError');
+  }
+  async function changeSite(origin, enabled, remove) {
+    if (siteSaving || saving) return;
+    siteSaving = true; renderSites();
+    try {
+      // Keep permission requests in the original user gesture, before any storage read.
+      if (enabled && !await api.permissions.request({ origins: [`${origin}/*`] })) {
+        feedback('permissionDenied'); return;
+      }
+      await persistSites(list => remove ? list.filter(site => site.origin !== origin)
+        : list.map(site => site.origin === origin ? { ...site, enabled } : site));
+      feedback('saved');
+    } catch { feedback('themeError'); }
+    finally { siteSaving = false; renderSites(); }
+  }
+  $('site-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (siteSaving || saving || !sitesLoaded) return;
+    let origin;
+    try { origin = ns.siteOrigin($('site').value); } catch { feedback('invalidSite'); return; }
+    if (sites.some(site => site.origin === origin)) { feedback('siteDuplicate'); return; }
+    siteSaving = true; renderSites();
+    try {
+      if (!await api.permissions.request({ origins: [`${origin}/*`] })) { feedback('permissionDenied'); return; }
+      await persistSites(list => list.some(site => site.origin === origin) ? list : [...list, { origin, enabled: true }]);
+      $('site').value = ''; feedback('saved');
+    } catch { feedback('themeError'); }
+    finally { siteSaving = false; renderSites(); }
+  });
+  const unsubscribeSites = darkStore.subscribe(value => { siteRevision++; sites = value; renderSites(); });
+  const sitesLoadedAt = siteRevision;
+  darkStore.load().then(value => {
+    if (siteRevision === sitesLoadedAt) sites = value;
+    sitesLoaded = true; renderSites();
+  }).catch(() => { feedback('loadError'); });
   function showSettings(open) {
     $('home-panel').hidden = open;
     $('settings-panel').hidden = !open;
@@ -100,5 +165,5 @@
     .catch(() => { feedback('loadError'); });
   void refreshStatus();
   const timer = setInterval(refreshStatus, 1000);
-  window.addEventListener('pagehide', () => { clearInterval(timer); unsubscribe(); }, { once: true });
+  window.addEventListener('pagehide', () => { clearInterval(timer); unsubscribe(); unsubscribeSites(); }, { once: true });
 })();

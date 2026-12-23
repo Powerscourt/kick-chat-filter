@@ -12,10 +12,15 @@
 <section id="settings-panel" aria-labelledby="settings-heading" hidden>
 <h2 id="settings-heading" data-i18n="settings"></h2>
 <label for="mode" data-i18n="mode"></label><select id="mode" disabled><option value="substring" data-i18n="substring"></option><option value="whole-word" data-i18n="wholeWord"></option></select>
+<section class="dark-sites" aria-labelledby="dark-heading">
+<h2 id="dark-heading" data-i18n="darkSites"></h2>
+<form id="site-form"><label for="site" data-i18n="siteLabel"></label><div class="input-row"><input id="site" type="text" placeholder="https://example.com" autocomplete="off" aria-describedby="site-help feedback" disabled><button type="submit" data-i18n="add" disabled></button></div></form>
+<p id="site-help" data-i18n="siteHelp"></p><p id="sites-empty" data-i18n="sitesEmpty"></p><ul id="sites"></ul>
+</section>
 <section class="status" aria-label="Chat status" data-i18n-aria="chatStatus"><p id="context"></p><p id="count"></p></section>
 <footer><p data-i18n="local"></p><p class="preview" data-i18n="validation"></p></footer>
 </section>
 <p id="feedback" role="status" aria-live="polite"></p>
 </main>
-<script src="../shared/normalization.js"></script><script src="../shared/matcher.js"></script><script src="../shared/settings.js"></script><script src="../shared/strings.js"></script><script src="popup.js"></script>
+<script src="../shared/normalization.js"></script><script src="../shared/matcher.js"></script><script src="../shared/settings.js"></script><script src="../shared/dark-sites.js"></script><script src="../shared/strings.js"></script><script src="popup.js"></script>
 </body></html>

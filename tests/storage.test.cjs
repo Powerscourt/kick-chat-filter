@@ -5,9 +5,9 @@ const ns = pure();
 test('invalid settings fail open, schema migration is deterministic and unknown versions disabled', () => {
   assert.equal(ns.cleanSettings().mode, 'substring');
   assert.equal(ns.cleanSettings('bad').enabled, false);
-  assert.equal(ns.cleanSettings({ schemaVersion: 99, terms: ['ahmet'] }).enabled, false);
-  const migrated = ns.cleanSettings({ schemaVersion: 0, blockedTerms: [' AHMet ', 'ahmet'], mode: 'bad' });
-  assert.deepEqual(JSON.parse(JSON.stringify(migrated)), settings(['AHMet']));
+  assert.equal(ns.cleanSettings({ schemaVersion: 99, terms: ['john'] }).enabled, false);
+  const migrated = ns.cleanSettings({ schemaVersion: 0, blockedTerms: [' JOHn ', 'john'], mode: 'bad' });
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated)), settings(['JOHn']));
   assert.equal(ns.cleanSettings({ terms: {}, enabled: false }).terms.length, 0);
 });
 test('storage.local is canonical and subscriptions update multiple store instances', async () => {
@@ -15,11 +15,11 @@ test('storage.local is canonical and subscriptions update multiple store instanc
   const one = ns.createSettingsStore(hub.api), two = ns.createSettingsStore(hub.api);
   const events = [];
   const unsubscribe = two.subscribe(value => events.push(value));
-  await one.save(settings([' ahmet ', 'AHMET']));
-  assert.deepEqual(Array.from((await two.load()).terms), ['ahmet']);
+  await one.save(settings([' john ', 'JOHN']));
+  assert.deepEqual(Array.from((await two.load()).terms), ['john']);
   assert.equal(events.length, 1);
   const reopened = ns.createSettingsStore(mockApiHub(hub.snapshot()).api);
-  assert.deepEqual(Array.from((await reopened.load()).terms), ['ahmet']);
+  assert.deepEqual(Array.from((await reopened.load()).terms), ['john']);
   unsubscribe(); assert.equal(hub.listeners.size, 0);
 });
 test('storage read and write errors propagate so the UI cannot report a false success', async () => {

@@ -9,7 +9,7 @@ test('2000-row backlog and 100 messages/sec burst keep bounded work and release 
   const fragment = f.document.createDocumentFragment();
   for (let i = 0; i < 2000; i++) { const row = template.cloneNode(true); row.dataset.index = i; fragment.append(row); }
   list.append(fragment);
-  const controller = f.ns.createFilterController({ ...f, settings: settings(['ahmet', ...Array.from({ length: 99 }, (_, i) => `extra-${i}`)]) });
+  const controller = f.ns.createFilterController({ ...f, settings: settings(['john', ...Array.from({ length: 99 }, (_, i) => `extra-${i}`)]) });
   t.after(() => { controller.stop(); f.window.close(); });
   const memoryBefore = process.memoryUsage().heapUsed;
   const start = performance.now(); controller.start(); const initialMs = performance.now() - start;

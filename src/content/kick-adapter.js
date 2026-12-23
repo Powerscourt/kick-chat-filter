@@ -4,6 +4,8 @@
   // Verified in live Kick DOM on 2026-10-27. Decision/evidence: docs/PHASE_A.md.
   const ROOT = '#chatroom-messages[data-testid="chatroom-messages"]';
   const ROW = 'div[data-index]';
+  // Kick renamed the row wrapper's Tailwind group from `group` to `group/message` (seen live 2026-12-19).
+  const GROUP = 'div.group, div[class~="group/message"]';
   function findRoot(document) {
     const roots = document.querySelectorAll(ROOT);
     return roots.length === 1 ? roots[0] : null;
@@ -24,7 +26,7 @@
   function bodyFor(row, root) {
     if (!isRow(row, root) || row.children.length !== 1) return null;
     const group = row.firstElementChild;
-    if (!group.matches('div.group')) return null;
+    if (!group.matches(GROUP)) return null;
     const boxes = group.querySelectorAll(':scope > div.break-words, :scope > div.wrap-break-word.flex-col');
     if (boxes.length !== 1) return null;
     let box = boxes[0];
@@ -44,7 +46,7 @@
   function isNonMessage(row, root) {
     if (!isRow(row, root)) return false;
     const group = row.firstElementChild;
-    return !!group?.matches('div.group')
+    return !!group?.matches(GROUP)
       && group.querySelectorAll(':scope > div.h-px.grow').length === 2
       && group.querySelectorAll(':scope > div.text-sm.font-semibold').length === 1
       && !group.querySelector('span.font-normal, button[title][data-prevent-expand]');

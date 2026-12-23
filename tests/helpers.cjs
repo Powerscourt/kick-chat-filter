@@ -15,7 +15,7 @@ function fixture(html = fs.readFileSync(path.join(root, 'fixtures/kick-chat-exam
   const ns = load(dom.getInternalVMContext());
   return { dom, window: dom.window, document: dom.window.document, ns };
 }
-const settings = (terms = ['ahmet'], extra = {}) => ({ schemaVersion: 1, enabled: true, terms, mode: 'substring', language: 'en', ...extra });
+const settings = (terms = ['john'], extra = {}) => ({ schemaVersion: 1, enabled: true, terms, mode: 'substring', language: 'en', ...extra });
 const tick = (ms = 40) => new Promise(resolve => setTimeout(resolve, ms));
 function mockApiHub(initial = {}) {
   let data = structuredClone(initial);

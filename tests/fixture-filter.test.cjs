@@ -11,8 +11,22 @@ function setup(t) {
 }
 test('body extraction excludes username, timestamp, badges and emote names', t => {
   const { ns, root, rows } = setup(t);
-  assert.equal(ns.kickAdapter.extractText(ns.kickAdapter.bodyFor(rows()[1], root)), 'Merhaba arkadaşlar');
-  assert.equal(ns.kickAdapter.extractText(ns.kickAdapter.bodyFor(rows()[3], root)), 'ah met İzmir');
+  assert.equal(ns.kickAdapter.extractText(ns.kickAdapter.bodyFor(rows()[1], root)), 'Hello everyone');
+  assert.equal(ns.kickAdapter.extractText(ns.kickAdapter.bodyFor(rows()[3], root)), 'jo hn London');
+});
+test('current Kick markup (group/message wrapper) is still recognised and filtered', t => {
+  // Kick shipped this rename on 2026-12-19; matching only `div.group` silently stopped all filtering.
+  const fs = require('node:fs'), path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../fixtures/kick-chat-example.html'), 'utf8').replace(/class="group relative/g, 'class="next:px-1.5 group/message relative');
+  assert.ok(html.includes('group/message'));
+  const f = fixture(html);
+  const controller = f.ns.createFilterController({ ...f, settings: settings(), pollMs: 15 });
+  t.after(() => { controller.stop(); f.window.close(); });
+  controller.start();
+  const rows = f.ns.kickAdapter.rows(f.ns.kickAdapter.findRoot(f.document));
+  assert.equal(rows[0].getAttribute('data-kcf-hidden'), '1');
+  assert.equal(rows[1].hasAttribute('data-kcf-hidden'), false);
+  assert.equal(controller.status().hiddenNow, 2);
 });
 test('initial backlog hides complete matching rows, keeps clean username matches and non-chat controls visible', t => {
   const { controller, rows, document } = setup(t);
@@ -29,11 +43,11 @@ test('new messages, in-place text edits and recycled row content reconcile witho
   root.firstElementChild.append(newRow); await tick();
   assert.equal(controller.status().hiddenNow, 3);
   const body = ns.kickAdapter.bodyFor(newRow, root);
-  body.firstChild.data = 'Merhaba'; await tick();
+  body.firstChild.data = 'Hello'; await tick();
   assert.equal(newRow.hasAttribute('data-kcf-hidden'), false);
-  body.firstChild.data = 'Ahmet'; newRow.dataset.index = '5'; await tick();
+  body.firstChild.data = 'John'; newRow.dataset.index = '5'; await tick();
   assert.equal(controller.status().hiddenNow, 3);
-  for (let i = 0; i < 5; i++) body.firstChild.data = 'Ahmet';
+  for (let i = 0; i < 5; i++) body.firstChild.data = 'John';
   await tick(); assert.equal(controller.status().hiddenNow, 3);
   newRow.remove(); await tick();
   assert.equal(controller.status().hiddenNow, 2);
@@ -42,12 +56,12 @@ test('new messages, in-place text edits and recycled row content reconcile witho
 });
 test('settings updates restore still-mounted messages and whole-word mode preserves suffix messages', t => {
   const { controller, rows } = setup(t);
-  controller.updateSettings(settings(['ahmet'], { mode: 'whole-word' }));
+  controller.updateSettings(settings(['john'], { mode: 'whole-word' }));
   assert.equal(controller.status().hiddenNow, 1);
   assert.equal(rows()[2].hasAttribute('data-kcf-hidden'), false);
-  controller.updateSettings(settings(['ahmet'], { enabled: false }));
+  controller.updateSettings(settings(['john'], { enabled: false }));
   assert.equal(controller.status().hiddenNow, 0);
-  controller.updateSettings(settings(['merhaba'])); assert.equal(controller.status().hiddenNow, 1);
+  controller.updateSettings(settings(['hello'])); assert.equal(controller.status().hiddenNow, 1);
   controller.updateSettings(settings([])); assert.equal(controller.status().hiddenNow, 0);
 });
 test('unknown or changed markup fails open and restores previously hidden rows', async t => {
@@ -108,7 +122,7 @@ test('verified action-menu sibling never joins body text and does not disable or
   const { controller, rows, document } = setup(t);
   const menu = document.createElement('div');
   menu.className = 'absolute hidden';
-  const button = document.createElement('button'); button.textContent = 'ahmet action'; menu.append(button);
+  const button = document.createElement('button'); button.textContent = 'john action'; menu.append(button);
   rows()[1].firstElementChild.append(menu); await tick();
   assert.equal(rows()[1].hasAttribute('data-kcf-hidden'), false);
   rows()[0].firstElementChild.append(menu.cloneNode(true)); await tick();
@@ -120,18 +134,18 @@ test('verified reply shape excludes quoted text while inline mentions count as b
   const { controller, rows, document, root, ns } = setup(t);
   const row = rows()[1], group = row.firstElementChild, box = group.firstElementChild;
   const reply = document.createElement('div'); reply.className = 'flex flex-col wrap-break-word';
-  const quote = document.createElement('button'); quote.textContent = 'Replying to ahmet: blocked quote';
+  const quote = document.createElement('button'); quote.textContent = 'Replying to john: blocked quote';
   box.className = 'wrap-break-word'; box.replaceWith(reply); reply.append(quote, box);
   await tick();
   assert.equal(row.hasAttribute('data-kcf-hidden'), false, 'quoted text is not the current body');
   const body = ns.kickAdapter.bodyFor(row, root);
-  const mention = document.createElement('button'); mention.textContent = '@Ahmet'; body.append(mention);
+  const mention = document.createElement('button'); mention.textContent = '@John'; body.append(mention);
   await tick();
   assert.equal(row.getAttribute('data-kcf-hidden'), '1', 'visible mention belongs to the message body');
   const divider = document.createElement('div'); divider.dataset.index = '99';
   const line = document.createElement('div'); line.className = 'group';
   for (const className of ['h-px grow', 'text-sm font-semibold', 'h-px grow']) {
-    const part = document.createElement('div'); part.className = className; part.textContent = 'ahmet'; line.append(part);
+    const part = document.createElement('div'); part.className = className; part.textContent = 'john'; line.append(part);
   }
   divider.append(line); root.firstElementChild.append(divider); await tick();
   assert.equal(divider.hasAttribute('data-kcf-hidden'), false);

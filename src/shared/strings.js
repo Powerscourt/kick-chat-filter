@@ -3,6 +3,11 @@
   globalThis.KCF.translations = Object.freeze({
     en: Object.freeze({
       title: 'Kick Chat Filter', subtitle: 'Hide chat messages',
+      darkSites: 'Dark mode websites', siteLabel: 'Website address',
+      siteHelp: 'Applies to all pages on the exact domain. Enter a domain without a path. Site access is requested when adding or enabling it. General themes may alter existing dark themes and media colors.',
+      sitesEmpty: 'No websites added.', invalidSite: 'Enter an HTTP(S) domain without a path, port or credentials.',
+      siteDuplicate: 'This website is already listed.', permissionDenied: 'Site access was not granted. Dark mode was not enabled.',
+      themeError: 'Could not apply dark mode. Try again or refresh the website.', siteEnabled: 'Dark mode',
       language: 'Language', settings: 'Settings', chatStatus: 'Chat status',
       enabled: 'Filtering enabled', termLabel: 'Keyword or phrase to block', add: 'Add',
       terms: 'Blocked phrases', empty: 'No keywords yet. Add a word above to get started.',
@@ -21,6 +26,11 @@
       count: 'Hidden now (mounted rows in this tab): '
     }),
     tr: Object.freeze({
+    darkSites: 'Koyu tema siteleri', siteLabel: 'Site adresi',
+    siteHelp: 'Tam alan adındaki tüm sayfalara uygulanır. Yol içermeyen alan adı girin. Ekleme veya etkinleştirme sırasında site izni istenir. Genel tema mevcut koyu temaları ve görsel renklerini değiştirebilir.',
+    sitesEmpty: 'Henüz site eklenmedi.', invalidSite: 'Yol, port veya giriş bilgisi içermeyen bir HTTP(S) alan adı girin.',
+    siteDuplicate: 'Bu site zaten listede.', permissionDenied: 'Site erişim izni verilmedi. Koyu tema etkinleştirilmedi.',
+    themeError: 'Koyu tema uygulanamadı. Yeniden deneyin veya siteyi yenileyin.', siteEnabled: 'Koyu tema',
     language: 'Dil', settings: 'Ayarlar', chatStatus: 'Sohbet durumu',
     title: 'Kick Chat Filter', subtitle: 'Sohbet mesajlarını gizle',
     enabled: 'Filtreleme aktif', termLabel: 'Engellenecek kelime veya ifade', add: 'Ekle',

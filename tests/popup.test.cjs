@@ -7,13 +7,13 @@ test('keyboard submission, literal text, deduplication, removal and storage fail
   const f = fixture(fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8'));
   t.after(() => { f.window.dispatchEvent(new f.window.Event('pagehide')); f.window.close(); });
   const hub = mockApiHub(); f.window.chrome = hub.api;
-  load(f.dom.getInternalVMContext(), ['src/shared/strings.js', 'src/popup/popup.js']); await tick();
+  load(f.dom.getInternalVMContext(), ['src/shared/dark-sites.js', 'src/shared/strings.js', 'src/popup/popup.js']); await tick();
   const get = id => f.document.getElementById(id);
   const submit = async text => { get('term').value = text; get('add-form').dispatchEvent(new f.window.Event('submit', { cancelable: true })); await tick(); };
   assert.equal(get('empty').hidden, false);
   await submit(' '); assert.match(get('feedback').textContent, /Please enter/);
-  await submit(' Ahmet '); assert.equal(get('terms').children.length, 1);
-  await submit('ahmet'); assert.match(get('feedback').textContent, /already/);
+  await submit(' John '); assert.equal(get('terms').children.length, 1);
+  await submit('john'); assert.match(get('feedback').textContent, /already/);
   await submit('<img src=x onerror=alert(1)>');
   assert.equal(get('terms').querySelectorAll('img').length, 0);
   assert.equal(get('terms').children.length, 2);
@@ -30,7 +30,7 @@ test('English is the default and switching to Turkish persists across popup reop
   function open() {
     const f = fixture(fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8'));
     f.window.chrome = hub.api;
-    load(f.dom.getInternalVMContext(), ['src/shared/strings.js', 'src/popup/popup.js']);
+    load(f.dom.getInternalVMContext(), ['src/shared/dark-sites.js', 'src/shared/strings.js', 'src/popup/popup.js']);
     t.after(() => { f.window.dispatchEvent(new f.window.Event('pagehide')); f.window.close(); });
     return f;
   }
@@ -38,7 +38,7 @@ test('English is the default and switching to Turkish persists across popup reop
   const get = id => first.document.getElementById(id);
   assert.equal(first.document.documentElement.lang, 'en');
   assert.equal(get('add').textContent, 'Add');
-  get('term').value = 'Ahmet'; get('add-form').dispatchEvent(new first.window.Event('submit', { cancelable: true })); await tick();
+  get('term').value = 'John'; get('add-form').dispatchEvent(new first.window.Event('submit', { cancelable: true })); await tick();
   get('language').click(); await tick();
   assert.equal(first.document.documentElement.lang, 'tr');
   assert.equal(get('add').textContent, 'Ekle');
@@ -46,7 +46,7 @@ test('English is the default and switching to Turkish persists across popup reop
   assert.equal(get('terms').querySelector('button').textContent, 'Kaldır');
   assert.equal(first.document.querySelector('.status').getAttribute('aria-label'), 'Sohbet durumu');
   assert.match(get('context').textContent, /Sekmeye/);
-  assert.deepEqual(hub.snapshot().kcfSettings.terms, ['Ahmet']);
+  assert.deepEqual(hub.snapshot().kcfSettings.terms, ['John']);
   const second = open(); await tick();
   assert.equal(second.document.documentElement.lang, 'tr');
   assert.equal(second.document.getElementById('language').getAttribute('aria-checked'), 'true');
@@ -60,7 +60,7 @@ test('home stays focused on filtering and settings saves matching mode without l
   const f = fixture(fs.readFileSync(path.join(root, 'src/popup/popup.html'), 'utf8'));
   t.after(() => { f.window.dispatchEvent(new f.window.Event('pagehide')); f.window.close(); });
   const hub = mockApiHub(); f.window.chrome = hub.api;
-  load(f.dom.getInternalVMContext(), ['src/shared/strings.js', 'src/popup/popup.js']); await tick();
+  load(f.dom.getInternalVMContext(), ['src/shared/dark-sites.js', 'src/shared/strings.js', 'src/popup/popup.js']); await tick();
   const get = id => f.document.getElementById(id);
   assert.equal(get('home-panel').hidden, false);
   assert.equal(get('settings-panel').hidden, true);
