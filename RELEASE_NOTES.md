@@ -19,3 +19,11 @@ Added a CSS-only dark theme for user-chosen sites. Live installed rendering stil
 Added an English/Turkish Settings section for adding exact HTTP/HTTPS domains, toggling each theme and removing entries. New sites require a user-initiated Chrome host-permission grant. Added the scripting permission and a small background worker for persistent registrations and already-open tabs. Sites use a generic inversion theme with documented visual limitations. The own-message exception remains excluded.
 
 28 automated tests passed, none skipped; package checks passed. Actual browser permission dialogs and arbitrary-site rendering remain unverified for this update. Reload the extension and refresh existing target tabs after upgrading.
+
+## 0.3.0 — 2026-12-23
+
+Fixed filtering after Kick renamed the chat message wrapper class from `group` to `group/message`, which had silently stopped all filtering. Both names are now accepted and the new markup has a regression test. The fix was checked against live Kick chat and in the installed extension.
+
+Redesigned the popup with a compact graphite and brass theme, keyword chips and switch toggles. The logo and toolbar icons match, and the README screenshots are updated. The dark mode website list now starts empty, and no site access is requested at install time.
+
+29 automated tests passed, none skipped; package checks passed. Reload the extension and refresh open Kick tabs after upgrading.

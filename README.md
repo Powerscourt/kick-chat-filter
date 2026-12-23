@@ -1,4 +1,4 @@
-# Kick Chat Filter — 0.1.0 preview
+# Kick Chat Filter — 0.3.0 preview
 
 A small Manifest V3 extension that hides Kick chat rows when their **message bodies** contain a blocked word or phrase. Runs locally, with an English-default popup and a saved Turkish option and no runtime dependencies, accounts, telemetry or network requests. A small background worker manages optional dark-mode sites.
 
@@ -6,11 +6,11 @@ A small Manifest V3 extension that hides Kick chat rows when their **message bod
 
 ## Screenshots
 
-The popup lets you manage blocked words and phrases, toggle filtering, and switch between English and Turkish. Settings include the matching mode and the current tab's hidden-message count.
+The popup lets you manage blocked words and phrases, toggle filtering, and switch between English and Turkish. Settings include the matching mode, dark mode websites and the current tab's hidden-message count. Shown with sample data.
 
 | Main popup | Settings |
 | --- | --- |
-| <img src="ui1.png" alt="Main popup with filtering toggle and blocked phrase entry" width="360"> | <img src="ui2.png" alt="Settings with matching mode, chat status and hidden-message count" width="360"> |
+| <img src="ui1.png" alt="Main popup with filtering toggle, blocked phrase entry and keyword chips" width="360"> | <img src="ui2.png" alt="Settings with matching mode, dark mode websites, chat status and hidden-message count" width="360"> |
 
 ## Install in Chrome / Chromium
 
